@@ -37,6 +37,7 @@ chmod +x setup-global.sh
 | `/crew init` | Initializer | Project setup & config |
 | `/crew scan` | Scanner | Project analysis |
 | `/crew status` | Status | Show project status |
+| `/crew help` | Help Guide | Show help & usage |
 
 ## Usage
 

@@ -58,6 +58,7 @@ crew/
 | `/crew init` | Project setup |
 | `/crew scan` | Analyze structure |
 | `/crew status` | Show status |
+| `/crew help` | Show help & usage |
 
 ## Core Rules
 
