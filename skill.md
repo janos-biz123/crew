@@ -29,6 +29,7 @@ If no sub-command provided, analyze the intent:
 | Test, Verify, Check, Lint | `verify` |
 | Init, Setup, Configure | `init` |
 | Status, Progress, State | `status` |
+| Spec, Specification, Requirement, Document, Sync | `spec` |
 
 **If unsure**: "이 작업은 `[Agent]` 에이전트에게 적합해 보입니다. 진행할까요?"
 
@@ -48,6 +49,7 @@ If no sub-command provided, analyze the intent:
 | `init` | `agents/init_agent.md` | Project setup |
 | `scan` | `agents/scan_agent.md` | Analyze structure |
 | `status` | `agents/status_agent.md` | Show status |
+| `spec` | `agents/spec_agent.md` | Update specifications |
 
 ## Execution Instructions
 
@@ -92,6 +94,8 @@ Check if monorepo:
 
 - `/crew feature "기능명"` : 기능 구현 (TDD)
 - `/crew fix "버그설명"` : 버그 수정
+- `/crew spec "요구사항"` : 명세서 업데이트
+- `/crew spec sync` : Git 변경사항과 명세 동기화
 - `/crew init` : 초기 설정
 - `/crew status` : 상태 확인
 - `/crew verify` : 전체 검증
