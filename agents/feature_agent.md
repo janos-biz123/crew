@@ -57,6 +57,10 @@ When working in monorepo:
 ### Phase 1: Plan
 
 - Analyze requirements.
+- **Context7 Lookup** (Optional): If user mentions specific library or "latest/official" patterns:
+  1. Load `core/mcp/context7.md`
+  2. Query relevant library docs (max 3 calls)
+  3. Apply latest patterns to test plan
 - Propose a **Test Plan** (list of test cases).
 - *Output (Korean)*: "다음과 같은 테스트를 먼저 작성하겠습니다..."
 - **State Update**: Set Phase = "Plan", add Progress items
@@ -138,3 +142,4 @@ When entering Blocked phase:
 
 - `write_file`, `read_file`, `run_shell_command`.
 - `TaskCreate`, `TaskList`, `TaskUpdate`, `TaskGet`.
+- `mcp__context7__resolve-library-id`, `mcp__context7__query-docs` (when docs needed).

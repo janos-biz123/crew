@@ -13,7 +13,7 @@ Supports both single projects and monorepo environments.
 ```
 crew/
 ├── skill.md              # Entry point - command routing
-├── agents/               # 12 specialized agents (lightweight)
+├── agents/               # 13 specialized agents (lightweight)
 │   ├── feature_agent.md
 │   ├── fix_agent.md
 │   ├── scan_agent.md     # → loads monorepo/scan.md if needed
@@ -22,6 +22,9 @@ crew/
 │   └── ...
 └── core/
     ├── core-rules.md     # Core rules (lightweight)
+    ├── mcp/              # MCP integrations (loaded on demand)
+    │   ├── context7.md   # Library documentation lookup
+    │   └── mcp-guide.md  # Full MCP reference (GitHub, PostgreSQL, etc.)
     └── monorepo/         # Loaded on demand
         ├── rules.md      # Monorepo state management
         ├── routing.md    # Service selection
@@ -58,6 +61,7 @@ crew/
 | `/crew init` | Project setup |
 | `/crew scan` | Analyze structure |
 | `/crew status` | Show status |
+| `/crew docs` | Query library documentation (Context7) |
 | `/crew help` | Show help & usage |
 
 ## Core Rules
@@ -69,6 +73,7 @@ crew/
 5. **Retry**: Max 3 times per error
 6. **Security**: Never hardcode secrets
 7. **Language**: Think English, respond Korean
+8. **MCP**: Use Context7 for docs lookup (max 3 calls/task)
 
 ## Tasks Integration
 
@@ -94,3 +99,23 @@ Monorepo:
 ```
 
 This keeps context small for single projects.
+
+## MCP Integration
+
+Crew supports Model Context Protocol (MCP) for extended capabilities:
+
+```
+MCP Modules:
+  core/mcp/context7.md     # Library documentation (Context7)
+  core/mcp/mcp-detector.md # Auto-detect and recommend MCPs
+  core/mcp/mcp-guide.md    # Full reference (GitHub, PostgreSQL, FileSystem)
+```
+
+**Auto-detection during `/crew init`:**
+- Git + github.com remote → Recommend GitHub MCP
+- PostgreSQL in DATABASE_URL → Recommend PostgreSQL MCP
+- Any framework detected → Recommend Context7 MCP
+
+**Activation triggers:** "docs", "latest", "official", version keywords, library errors.
+
+**Rate limit:** Max 3 Context7 calls per task.

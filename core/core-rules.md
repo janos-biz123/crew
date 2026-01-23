@@ -251,3 +251,44 @@ All agents in shared sessions will see real-time Task updates.
 
 - **Internal Thought**: **English**.
 - **User Output**: **Korean**.
+
+## 8. MCP Integration
+
+Crew supports Model Context Protocol (MCP) servers for extended capabilities.
+
+### Available MCP Modules
+
+| Module | Purpose | Load Condition |
+|--------|---------|----------------|
+| `core/mcp/context7.md` | Library documentation | On "docs", "latest", library mentions |
+| `core/mcp/mcp-guide.md` | Full MCP reference | On demand |
+
+### Context7 Protocol
+
+**When to activate:**
+- User mentions "docs", "official", "latest"
+- Version keywords (v19, v15, etc.)
+- API change indicators ("deprecated", "breaking change")
+- Library-related errors
+
+**Rate limit:** Max 3 calls per task.
+
+**Tools:**
+```
+mcp__context7__resolve-library-id
+mcp__context7__query-docs
+```
+
+### Graceful Degradation
+
+If MCP server unavailable:
+1. Attempt tool call
+2. If fails → Continue with native tools
+3. Never block task due to MCP unavailability
+
+### Additional MCP Servers (Optional)
+
+See `core/mcp/mcp-guide.md` for:
+- GitHub MCP (issues, PRs)
+- PostgreSQL MCP (database queries)
+- FileSystem MCP (extended file access)
