@@ -207,12 +207,50 @@ This keeps context small for single projects while fully supporting monorepos.
 
 ## Core Rules
 
-1. **TDD Mandatory**: Write tests -> Fail -> Implement -> Pass
-2. **Git Discipline**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
-3. **Bounded Autonomy**: Max 3 retries per error
-4. **Security First**: Never hardcode secrets
-5. **Observability**: Enforce structured logging
-6. **Monorepo Awareness**: Auto-detect and manage service contexts
+1. **Tasks Integration**: Use Claude Code Tasks for orchestration
+2. **TDD Mandatory**: Write tests -> Fail -> Implement -> Pass
+3. **Git Discipline**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
+4. **Bounded Autonomy**: Max 3 retries per error
+5. **Security First**: Never hardcode secrets
+6. **Observability**: Enforce structured logging
+7. **Monorepo Awareness**: Auto-detect and manage service contexts
+
+## Claude Code Tasks Integration
+
+Crew uses a dual-layer state management system:
+
+### Architecture
+
+```
+┌─────────────────────────────────────────┐
+│  Tasks (Orchestration Layer)            │
+│  - What to do (작업 목록)                │
+│  - Dependencies (의존성)                 │
+│  - Multi-session sync (세션 간 동기화)   │
+└─────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────┐
+│  crew_state.md (Execution Layer)        │
+│  - How it's going (TDD Phase)           │
+│  - Progress checklist (진행률)           │
+│  - Current focus (현재 작업 상세)        │
+└─────────────────────────────────────────┘
+```
+
+### Features
+
+- **Multi-task orchestration**: Register multiple features as Tasks
+- **Dependency management**: `blockedBy` to order tasks
+- **Session sharing**: Multiple Claude sessions can share the same Task List
+- **Auto-resume**: Tasks persist across sessions
+
+### Multi-Session Collaboration
+
+```bash
+# Share task list across multiple Claude sessions
+CLAUDE_CODE_TASK_LIST_ID=my-project claude
+```
 
 ## State Management
 

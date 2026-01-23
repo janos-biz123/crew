@@ -51,6 +51,45 @@ If no sub-command provided, analyze the intent:
 
 ## Execution Instructions
 
+### Step 0: Tasks Orchestration (Claude Code Tasks)
+
+Before starting any work, integrate with Claude Code's Tasks system:
+
+**A. Session Start - Check Existing Tasks:**
+```
+1. Use TaskList to see all tasks
+2. Look for tasks with status "in_progress" or "pending"
+3. If in_progress task exists → Resume that work
+4. If only pending tasks → Pick one and start
+5. If no tasks → Proceed with user's command
+```
+
+**B. Starting New Work:**
+```
+1. Use TaskCreate:
+   - subject: "{agent_type}: {brief description}"
+   - description: Full instruction from user
+   - activeForm: "{Korean present continuous}" (e.g., "로그인 기능 구현 중")
+2. Use TaskUpdate: status → "in_progress"
+3. Proceed to Step 1
+```
+
+**C. Work Completion:**
+```
+1. Use TaskUpdate: status → "completed"
+2. Use TaskList to find next available task
+3. Suggest: "✅ 완료! 다음 작업: {next task}" or "모든 작업 완료!"
+```
+
+**D. Creating Dependencies (Optional):**
+```
+When user specifies order:
+"/crew feature A 완료 후 B 진행"
+→ Create Task B with blockedBy: [Task A ID]
+```
+
+---
+
 ### Step 1: Detect Project Type
 
 Check if monorepo:

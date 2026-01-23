@@ -62,12 +62,23 @@ crew/
 
 ## Core Rules
 
-1. **State**: Read/write `.claude/crew_state.md`
-2. **Git**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
-3. **TDD**: Write tests → Fail → Implement → Pass
-4. **Retry**: Max 3 times per error
-5. **Security**: Never hardcode secrets
-6. **Language**: Think English, respond Korean
+1. **Tasks**: Use Claude Code Tasks for orchestration (TaskCreate, TaskList, TaskUpdate)
+2. **State**: Read/write `.claude/crew_state.md` for TDD phase tracking
+3. **Git**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
+4. **TDD**: Write tests → Fail → Implement → Pass
+5. **Retry**: Max 3 times per error
+6. **Security**: Never hardcode secrets
+7. **Language**: Think English, respond Korean
+
+## Tasks Integration
+
+Crew uses dual-layer state management:
+- **Tasks** (Claude Code): Orchestration, dependencies, multi-session sync
+- **crew_state.md**: TDD phases, progress checklist, current focus
+
+```
+Tasks (What to do) → crew_state.md (How it's going)
+```
 
 ## Lazy Loading Pattern
 

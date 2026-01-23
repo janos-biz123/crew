@@ -18,9 +18,10 @@ Check for monorepo indicators:
 
 ### 2. Single Project Status
 
-1. **Read State**: Check `.claude/crew_state.md`
-2. **Check Git**: `git status -s`, `git branch --show-current`, `git log -1 --oneline`
-3. **Read Config**: Check `.claude/crew_config.md`
+1. **Check Tasks**: Use `TaskList` to get all Claude Code Tasks
+2. **Read State**: Check `.claude/crew_state.md`
+3. **Check Git**: `git status -s`, `git branch --show-current`, `git log -1 --oneline`
+4. **Read Config**: Check `.claude/crew_config.md`
 
 ## Output (Korean)
 
@@ -32,7 +33,14 @@ Check for monorepo indicators:
 - **브랜치**: `{branch_name}`
 - **최근 커밋**: `{commit_message}`
 
-## 현재 작업
+## Tasks (Claude Code)
+| # | 상태 | 작업 |
+|---|------|------|
+| 1 | 🔄 진행중 | {task_subject} |
+| 2 | ⏸️ 대기 | {task_subject} |
+| 3 | ✅ 완료 | {task_subject} |
+
+## 현재 작업 (crew_state.md)
 - **태스크**: {task_description}
 - **단계**: {phase}
 - **시작일**: {start_date}
