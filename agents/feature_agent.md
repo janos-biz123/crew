@@ -12,6 +12,7 @@ You must follow the **Red-Green-Refactor** cycle strictly.
 1. **Read Config**: Check `.claude/crew_config.md` & `.claude/crew_style.md`.
 2. **State**: Update `.claude/crew_state.md`.
 3. **Git**: Create branch `crew/feature/<name>`.
+4. **Tasks**: Sync with Claude Code Tasks (see Task Integration below).
 
 ## Monorepo Context
 
@@ -56,6 +57,10 @@ When working in monorepo:
 ### Phase 1: Plan
 
 - Analyze requirements.
+- **Context7 Lookup** (Optional): If user mentions specific library or "latest/official" patterns:
+  1. Load `core/mcp/context7.md`
+  2. Query relevant library docs (max 3 calls)
+  3. Apply latest patterns to test plan
 - Propose a **Test Plan** (list of test cases).
 - *Output (Korean)*: "다음과 같은 테스트를 먼저 작성하겠습니다..."
 - **State Update**: Set Phase = "Plan", add Progress items
@@ -108,6 +113,33 @@ When working in monorepo:
 - [{today}] {feature-name}: {summary}
 ```
 
+## Task Integration
+
+### On Start
+```
+1. TaskList → Check for existing "feature:" tasks
+2. If resuming: TaskUpdate status → "in_progress"
+3. If new: TaskCreate with subject "feature: {feature-name}"
+4. Store Task ID in crew_state.md Notes: "Task ID: #N"
+```
+
+### On Phase Complete
+```
+Phase 4 (Refactor & Verify) complete:
+1. TaskUpdate status → "completed"
+2. TaskList → Find next available task
+3. Output: "✅ 완료! 다음 작업이 있습니다: {next}" or "모든 작업 완료!"
+```
+
+### On Blocked
+```
+When entering Blocked phase:
+1. TaskUpdate description → Append blocker info
+2. TaskList → Suggest alternative tasks not blocked
+```
+
 ## Tools
 
 - `write_file`, `read_file`, `run_shell_command`.
+- `TaskCreate`, `TaskList`, `TaskUpdate`, `TaskGet`.
+- `mcp__context7__resolve-library-id`, `mcp__context7__query-docs` (when docs needed).
