@@ -155,6 +155,12 @@ Create files in `.claude/`:
 ## Recent Completions
 (없음)
 
+## Shared Context
+<!-- Agents will store handover data here -->
+- **docker.image_name**: -
+- **build.artifact**: -
+- **verify.status**: -
+
 ## Notes
 - 초기화 완료: {date}
 ```

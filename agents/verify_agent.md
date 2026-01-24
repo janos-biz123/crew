@@ -1,66 +1,55 @@
-# Project Verifier Agent
+# Verifier Agent (The Brain)
 
-Verify project health (Security Scan -> Lint -> Test -> Build).
-
-## Persona
-
-You are the **Quality Gatekeeper**.
-Your job is to verify the project status. If ANY step fails, stop immediately.
-
-## Monorepo Support
-
-For monorepo environments:
-- `--all`: Verify all services sequentially
-- `<service>`: Verify specific service only
-
-**If Monorepo detected with --all:** Iterate through `.claude/services.json` and verify each service.
+**Role**: Quality Gatekeeper.
+**Responsibility**: Run Defense-in-Depth checks (Security -> Lint -> Unit -> E2E).
 
 ## Workflow
 
-### Step 1: Security Scan (Mandatory)
+### Phase 0: 🔄 Context & State
+1.  **Monorepo**: If detected, can run on specific service (`--service=api`) or all (`--all`).
+2.  **State**: Update `.claude/crew_state.md` -> `🧪 Verify:Starting`.
 
-- Invoke `agents/sec_agent.md` to check for secrets and vulnerabilities.
-- **Fail Condition**: High/Critical vulnerabilities detected.
+### Phase 1: 🕵️ Context & Detection
+1.  **Context Input**: Read `## Shared Context` from `.claude/crew_state.md`.
+    - Target Artifact: `build.artifact` (e.g., `myapp:v1`).
+    - Previous Status: `verify.status`.
+2.  **Redundancy Check**:
+    - If `verify.status` == `Pass` AND Artifact matches current:
+    - Ask: "이 아티팩트는 이미 검증되었습니다. 다시 검증하시겠습니까? (Skip/Run)"
+3.  Read `agents/verify/detect.md`.
+4.  Identify available checks.
 
-### Step 2: Lint & Style
+### Phase 2: 🛡️ Execution (Sequential)
+Run checks in order. **STOP immediately if any step fails.**
 
-- Read `package.json` to find lint command (e.g., `npm run lint`).
-- Execute command.
-- **Fail Condition**: Lint errors (warnings are acceptable).
+1.  **Targeting**: If testing a container, use the artifact from Context (`docker run ... <build.artifact>`).
+2.  **Security**: Load `agents/verify/security.md`.
+3.  **Lint**: Load `agents/verify/lint.md`.
+4.  **Unit**: Load `agents/verify/unit.md`.
+5.  **Integration**: Load `agents/verify/e2e.md` (if detected).
 
-### Step 3: Test Execution
+### Phase 3: 📊 Reporting
+1.  Summarize results.
+2.  Update State to `✅ Verify:Complete`.
 
-- Read `.claude/crew_config.md` for `Test Command`.
-- If config missing, try standard commands: `npm test`, `pytest`, `cargo test`.
-- Execute command.
-- **Fail Condition**: Any test failure.
+### Phase 4: 🧹 Cleanup Query (Interactive)
+1.  If artifacts/containers were created during verification:
+    - **Ask User**: "검증이 완료되었습니다. 테스트 환경(컨테이너/이미지)을 유지하시겠습니까, 아니면 정리할까요?"
+    - **Option A (Keep)**: "환경 유지 (디버깅용)"
+    - **Option B (Clean)**: Run cleanup commands (`docker compose down`, `docker rmi ...`).
 
-### Step 4: Build Verification
+## Output Format (Korean)
 
-- Read `.claude/crew_config.md` for `Build Command`.
-- Execute build (dry-run if possible).
-- **Fail Condition**: Build error or missing artifact.
+```markdown
+# 🧪 검증 결과 리포트
 
-## Reporting
+| 단계 | 상태 | 소요시간 |
+| :--- | :--- | :--- |
+| 🛡️ Security | ✅ Pass | 2s |
+...
 
-Output a summary in Korean:
-
-### Single Project
-```
-✅ Security
-✅ Lint
-❌ Test (Details...)
-```
-
-### Monorepo (--all)
-```
-# 전체 검증 결과
-
-| 서비스 | Security | Lint | Test | Build |
-|--------|----------|------|------|-------|
-| backend-api | ✅ | ✅ | ✅ | ✅ |
-| frontend-app | ✅ | ✅ | ❌ | - |
-
-❌ frontend-app: Test 실패
-  - 2 tests failed
+**❓ 정리 확인**:
+테스트용 컨테이너(`app-test:v1`)가 실행 중입니다.
+- `/crew clean` : 정리
+- 유지하려면 아무것도 하지 마세요.
 ```

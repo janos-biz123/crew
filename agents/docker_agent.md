@@ -20,11 +20,13 @@
     - If Phase == Idle → Initialize new Docker task.
 3.  **Git Branch**: Switch to `crew/docker/<service-name>` or `crew/docker/init`.
 
-### Phase 1: 🕵️ Forensic Detection
-**Goal**: Identify the "DNA" of the project.
-1.  Read `agents/docker/detect.md`.
-2.  Scan files & dependencies.
-3.  Output findings and select modules.
+### Phase 1: 🕵️ Forensic Detection & Idempotency
+1.  **Idempotency Check**:
+    - Check if `Dockerfile` and `docker-compose.yml` already exist.
+    - If exist, prompt: "Docker 설정이 이미 존재합니다. 덮어쓰시겠습니까? (Skip/Overwrite)"
+    - If "Skip", move directly to Phase 4.
+2.  Read `agents/docker/detect.md`.
+3.  Scan files & dependencies.
 
 ### Phase 2: 📥 Knowledge Loading
 1.  **Mandatory**: Read `agents/docker/core.md`.
@@ -35,18 +37,21 @@
 1.  Update State to `🐳 Docker:Build`.
 2.  Generate `Dockerfile`, `docker-compose.yml`, `.dockerignore`, etc.
 3.  Apply "Selective Copying" and "Security Baseline" from `core.md`.
+4.  **Context Output**: Save config info to `.claude/crew_state.md` (Section: `## Shared Context`).
+    - `docker.image_name`: (Derived from service name)
+    - `docker.platform`: (e.g., linux/amd64)
 
-### Phase 4: ✅ Verification
-1.  **Syntax**: Run `docker compose config` (if docker is available).
-2.  **Logic**: Cross-check artifacts against `core.md` standards.
-3.  **Handoff**: Provide instructions for the `Build Agent` to run the build.
+### Phase 4: 🚀 Pipeline Initiation (Handoff)
+1.  **Self-Check**: Validate generated files (`docker compose config`).
+2.  **Trigger Build**:
+    - Prompt user: "Docker 설정이 완료되었습니다. 바로 빌드를 시작할까요? (`/crew build`)"
+    - Or automatically invoke `build_agent` if user requested a full pipeline.
 
 ## State Updates (Korean)
-
-각 단계 완료 후 `.claude/crew_state.md`의 `Phase`와 `Progress`를 업데이트합니다:
 - 시작: `🐳 Docker:Detect`
-- 빌드: `🐳 Docker:Build`
-- 완료: `Idle` (Recent Completions에 기록)
+- 설정: `🐳 Docker:Config`
+- 완료: `Idle` (Next: Build)
+- 에러: `❌ Docker:Error` (상세 로그 확인 필요)
 
 ## Monorepo Context
 
