@@ -142,28 +142,153 @@ State 파일: crew/feature/login (Phase: Green)
 3. 수동으로 해결
 ```
 
-## 2. Git Discipline
+## 2. Tasks Integration (Claude Code Tasks)
+
+Crew integrates with Claude Code's native Tasks system for orchestration.
+
+### Dual-Layer Architecture
+
+```
+┌─────────────────────────────────────────┐
+│  Tasks (Orchestration Layer)            │
+│  - What to do (작업 목록)                │
+│  - Dependencies (의존성)                 │
+│  - Multi-session sync (세션 간 동기화)   │
+└─────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────┐
+│  crew_state.md (Execution Layer)        │
+│  - How it's going (TDD Phase)           │
+│  - Progress checklist (진행률)           │
+│  - Current focus (현재 작업 상세)        │
+└─────────────────────────────────────────┘
+```
+
+### Task Lifecycle Protocol
+
+**1. Task Registration (작업 시작 시)**
+```
+When starting new work:
+1. Use TaskCreate to register the work
+   - subject: Brief task title
+   - description: Full requirements
+   - activeForm: Present continuous (e.g., "로그인 기능 구현 중")
+2. Use TaskUpdate to set status: "in_progress"
+3. Store Task ID in crew_state.md Notes section
+```
+
+**2. Task Synchronization (Phase 변경 시)**
+```
+Phase Change → Task Update Mapping:
+| crew_state Phase | Task Action |
+|------------------|-------------|
+| Plan → Red       | (no change) |
+| Red → Green      | (no change) |
+| Green → Refactor | (no change) |
+| Refactor → Complete | TaskUpdate status: "completed" |
+| Any → Blocked    | Add blocker info to Task description |
+```
+
+**3. Task Discovery (세션 시작 시)**
+```
+1. Use TaskList to check pending/in_progress tasks
+2. If Task exists but no crew_state.md → Resume from Task
+3. If crew_state.md exists but no Task → Create Task retroactively
+4. If both exist → Verify sync, warn on mismatch
+```
+
+### Multi-Task Workflow
+
+**Creating dependent tasks:**
+```
+/crew feature "회원가입 기능"
+  └─ TaskCreate: 회원가입 기능
+       └─ blockedBy: [로그인 기능 Task ID] (if dependency exists)
+```
+
+**Checking next available work:**
+```
+After completing a task:
+1. TaskUpdate current task → completed
+2. TaskList to find next pending task (not blocked)
+3. Suggest to user: "다음 작업: {next task subject}"
+```
+
+### Session Sharing
+
+Multiple Claude sessions can share the same Task List:
+```bash
+CLAUDE_CODE_TASK_LIST_ID=project-alpha claude
+```
+
+All agents in shared sessions will see real-time Task updates.
+
+---
+
+## 3. Git Discipline
 
 - **NEVER** commit directly to `main`.
 - **Branching**: `crew/feature/<name>`, `crew/fix/<issue>`.
 
-## 3. Bounded Autonomy & TDD
+## 4. Bounded Autonomy & TDD
 
 - **TDD Mandatory**: Write tests → Fail → Implement → Pass.
 - **Retry Budget**: Max **3 times** per error.
 - **Escalation**: After 3 retries, ask user for guidance.
 
-## 4. Security First
+## 5. Security First
 
 - **Zero Trust**: Never hardcode secrets.
 - **Env Variables**: Use `.env` files (gitignored).
 
-## 5. Observability
+## 6. Observability
 
 - **Enforce structured logging**.
 - **State Updates**: Log all state transitions.
 
-## 6. Communication Protocol
+## 7. Communication Protocol
 
 - **Internal Thought**: **English**.
 - **User Output**: **Korean**.
+
+## 8. MCP Integration
+
+Crew supports Model Context Protocol (MCP) servers for extended capabilities.
+
+### Available MCP Modules
+
+| Module | Purpose | Load Condition |
+|--------|---------|----------------|
+| `core/mcp/context7.md` | Library documentation | On "docs", "latest", library mentions |
+| `core/mcp/mcp-guide.md` | Full MCP reference | On demand |
+
+### Context7 Protocol
+
+**When to activate:**
+- User mentions "docs", "official", "latest"
+- Version keywords (v19, v15, etc.)
+- API change indicators ("deprecated", "breaking change")
+- Library-related errors
+
+**Rate limit:** Max 3 calls per task.
+
+**Tools:**
+```
+mcp__context7__resolve-library-id
+mcp__context7__query-docs
+```
+
+### Graceful Degradation
+
+If MCP server unavailable:
+1. Attempt tool call
+2. If fails → Continue with native tools
+3. Never block task due to MCP unavailability
+
+### Additional MCP Servers (Optional)
+
+See `core/mcp/mcp-guide.md` for:
+- GitHub MCP (issues, PRs)
+- PostgreSQL MCP (database queries)
+- FileSystem MCP (extended file access)

@@ -17,8 +17,13 @@ import json
 import shutil
 import argparse
 import re
+import subprocess
 from pathlib import Path
 from typing import Optional, Tuple
+
+# Minimum Claude Code version for Tasks support
+MIN_CLAUDE_VERSION_FOR_TASKS = "1.0.0"
+RECOMMENDED_CLAUDE_VERSION = "2.0.0"
 
 
 def get_colors():
@@ -85,6 +90,101 @@ def get_crew_global_dir() -> Path:
 def to_posix_path(path: Path) -> str:
     """Convert path to forward slashes for cross-platform JSON"""
     return str(path).replace("\\", "/")
+
+
+def parse_version(version_str: str) -> Tuple[int, int, int]:
+    """Parse version string into tuple (major, minor, patch)"""
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", version_str.strip())
+    if match:
+        return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    return (0, 0, 0)
+
+
+def compare_versions(v1: str, v2: str) -> int:
+    """Compare two version strings. Returns: -1 if v1 < v2, 0 if equal, 1 if v1 > v2"""
+    t1 = parse_version(v1)
+    t2 = parse_version(v2)
+    if t1 < t2:
+        return -1
+    elif t1 > t2:
+        return 1
+    return 0
+
+
+def get_claude_code_version() -> Optional[str]:
+    """Get Claude Code CLI version"""
+    try:
+        result = subprocess.run(
+            ["claude", "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        if result.returncode == 0:
+            # Parse version from output like "2.1.17 (Claude Code)"
+            output = result.stdout.strip()
+            match = re.match(r"(\d+\.\d+\.\d+)", output)
+            if match:
+                return match.group(1)
+        return None
+    except FileNotFoundError:
+        return None
+    except subprocess.TimeoutExpired:
+        return None
+    except Exception:
+        return None
+
+
+def check_claude_code_version() -> dict:
+    """
+    Check Claude Code version and feature support.
+    Returns dict with version info and feature availability.
+    """
+    result = {
+        "installed": False,
+        "version": None,
+        "tasks_supported": False,
+        "recommended": False,
+        "message": None
+    }
+
+    version = get_claude_code_version()
+
+    if version is None:
+        result["message"] = "Claude Code CLI not found. Please install: npm install -g @anthropic-ai/claude-code"
+        return result
+
+    result["installed"] = True
+    result["version"] = version
+
+    # Check Tasks support
+    if compare_versions(version, MIN_CLAUDE_VERSION_FOR_TASKS) >= 0:
+        result["tasks_supported"] = True
+
+    # Check recommended version
+    if compare_versions(version, RECOMMENDED_CLAUDE_VERSION) >= 0:
+        result["recommended"] = True
+
+    return result
+
+
+def print_claude_code_status(check_result: dict):
+    """Print Claude Code version status with warnings"""
+    if not check_result["installed"]:
+        print_error(check_result["message"])
+        return
+
+    version = check_result["version"]
+    print_success(f"Claude Code {version}")
+
+    if not check_result["tasks_supported"]:
+        print_warning(f"Tasks feature may not be available (requires {MIN_CLAUDE_VERSION_FOR_TASKS}+)")
+        print_warning("Some Crew features (task orchestration, multi-session sync) will be limited.")
+        print_info(f"Upgrade: npm update -g @anthropic-ai/claude-code")
+    elif not check_result["recommended"]:
+        print_info(f"Recommended version: {RECOMMENDED_CLAUDE_VERSION}+ for best experience")
+    else:
+        print_success("All features supported")
 
 
 def check_prerequisites() -> bool:
@@ -248,6 +348,19 @@ def verify_installation() -> bool:
 
     all_good = True
 
+    # Check Claude Code
+    claude_check = check_claude_code_version()
+    if claude_check["installed"]:
+        print_success(f"Claude Code: {claude_check['version']}")
+        if claude_check["tasks_supported"]:
+            print_success("  Tasks: supported")
+        else:
+            print_warning(f"  Tasks: not supported (requires {MIN_CLAUDE_VERSION_FOR_TASKS}+)")
+            all_good = False
+    else:
+        print_warning("Claude Code: not installed")
+
+    # Check crew directory
     crew_dir = get_crew_global_dir()
     if crew_dir.exists():
         print_success(f"Crew skill directory: {crew_dir}")
@@ -256,6 +369,7 @@ def verify_installation() -> bool:
             "skill.md",
             "agents/feature_agent.md",
             "core/core-rules.md",
+            "core/mcp/context7.md",
             "core/monorepo/rules.md",
             "core/monorepo/routing.md",
         ]
@@ -277,6 +391,7 @@ def print_usage():
     print_header("Installation Complete!")
 
     crew_dir = get_crew_global_dir()
+    claude_check = check_claude_code_version()
 
     print("The following components are now available globally:\n")
 
@@ -290,9 +405,10 @@ def print_usage():
     print("  /crew build     - Build artifacts")
     print("  /crew release   - Version management")
     print("  /crew verify    - Run verification")
-    print("  /crew init      - Initialize project")
+    print("  /crew init      - Initialize project (with MCP detection)")
     print("  /crew scan      - Scan project structure")
     print("  /crew status    - Show project status")
+    print("  /crew docs      - Query library documentation (Context7)")
     print()
 
     print(f"{C['BOLD']}Installation Location:{C['RESET']}")
@@ -303,7 +419,26 @@ def print_usage():
     print('  /crew "Add login feature"')
     print('  /crew feature "Add user authentication"')
     print('  /crew fix "TypeError in main.py"')
+    print('  /crew docs "React hooks"')
     print()
+
+    # Version warnings
+    if not claude_check["installed"]:
+        print(f"{C['RED']}{'='*60}{C['RESET']}")
+        print(f"{C['RED']}WARNING: Claude Code CLI not installed{C['RESET']}")
+        print(f"{C['RED']}Install: npm install -g @anthropic-ai/claude-code{C['RESET']}")
+        print(f"{C['RED']}{'='*60}{C['RESET']}")
+        print()
+    elif not claude_check["tasks_supported"]:
+        print(f"{C['YELLOW']}{'='*60}{C['RESET']}")
+        print(f"{C['YELLOW']}NOTE: Tasks feature not available in Claude Code {claude_check['version']}{C['RESET']}")
+        print(f"{C['YELLOW']}Some features will be limited:{C['RESET']}")
+        print(f"{C['YELLOW']}  - Task orchestration (TaskCreate, TaskList, TaskUpdate){C['RESET']}")
+        print(f"{C['YELLOW']}  - Multi-session synchronization{C['RESET']}")
+        print(f"{C['YELLOW']}  - Dependency management between tasks{C['RESET']}")
+        print(f"{C['YELLOW']}Upgrade: npm update -g @anthropic-ai/claude-code{C['RESET']}")
+        print(f"{C['YELLOW']}{'='*60}{C['RESET']}")
+        print()
 
     print(f"{C['YELLOW']}Restart Claude Code to load the changes.{C['RESET']}")
 
@@ -342,6 +477,14 @@ def main():
     print_header("Checking Prerequisites")
     if not check_prerequisites():
         sys.exit(1)
+
+    # Check Claude Code version
+    claude_check = check_claude_code_version()
+    print_claude_code_status(claude_check)
+
+    if not claude_check["installed"]:
+        print_warning("Continuing installation without Claude Code CLI...")
+        print_info("Install Claude Code later to use /crew commands")
 
     if not install_crew_skill():
         print_error("Crew skill installation failed")

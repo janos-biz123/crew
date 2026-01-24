@@ -16,22 +16,23 @@ Your engineering team with TDD enforcement, secure pipelines, and persistent sta
 
 If no sub-command provided, analyze the intent:
 
-| Keywords | Agent |
-|----------|-------|
-| Create, Add, Build, Make | `feature` |
-| Fix, Error, Broken, Crash, Bug | `fix` |
-| Style, Color, Layout, Component | `ui` |
-| API, Backend, Endpoint, Route | `api` |
-| DB, Schema, Migration, Table | `db` |
-| Audit, Scan, Vulnerability | `sec` |
-| Docker, Container, Compose, Image, Containerize | `docker` |
-| Build, Compile, Bundle (Non-Docker) | `build` |
-| Version, Tag, Changelog, Release | `release` |
-| Test, Verify, Check, Lint | `verify` |
+| Keywords | Agent | Context7 |
+|----------|-------|----------|
+| Create, Add, Build, Make | `feature` | Optional |
+| Fix, Error, Broken, Crash, Bug | `fix` | On library error |
+| Style, Color, Layout, Component | `ui` | On framework mention |
+| API, Backend, Endpoint, Route | `api` | On framework mention |
+| DB, Schema, Migration, Table | `db` | On ORM mention |
+| Audit, Scan, Vulnerability | `sec` | - |
+| Docker, Container, Compose, Image, Containerize | `docker` | - |
+| Build, Compile, Bundle (Non-Docker) | `build` | - |
+| Version, Tag, Changelog, Release | `release` | - |
+| Test, Verify, Check, Lint | `verify` | - |
+| Init, Setup, Configure | `init` | On framework detect |
+| Status, Progress, State | `status` | - |
+| **Docs, Documentation, Latest, Official** | **docs** | **Required** |
 
 **Note**: If "Build" appears with "Docker/Container/Image", route to `docker`.
-| Init, Setup, Configure | `init` |
-| Status, Progress, State | `status` |
 
 **If unsure**: "이 작업은 `[Agent]` 에이전트에게 적합해 보입니다. 진행할까요?"
 
@@ -52,8 +53,48 @@ If no sub-command provided, analyze the intent:
 | `init` | `agents/init_agent.md` | Project setup |
 | `scan` | `agents/scan_agent.md` | Analyze structure |
 | `status` | `agents/status_agent.md` | Show status |
+| `docs` | `core/mcp/context7.md` | Query library documentation |
 
 ## Execution Instructions
+
+### Step 0: Tasks Orchestration (Claude Code Tasks)
+
+Before starting any work, integrate with Claude Code's Tasks system:
+
+**A. Session Start - Check Existing Tasks:**
+```
+1. Use TaskList to see all tasks
+2. Look for tasks with status "in_progress" or "pending"
+3. If in_progress task exists → Resume that work
+4. If only pending tasks → Pick one and start
+5. If no tasks → Proceed with user's command
+```
+
+**B. Starting New Work:**
+```
+1. Use TaskCreate:
+   - subject: "{agent_type}: {brief description}"
+   - description: Full instruction from user
+   - activeForm: "{Korean present continuous}" (e.g., "로그인 기능 구현 중")
+2. Use TaskUpdate: status → "in_progress"
+3. Proceed to Step 1
+```
+
+**C. Work Completion:**
+```
+1. Use TaskUpdate: status → "completed"
+2. Use TaskList to find next available task
+3. Suggest: "✅ 완료! 다음 작업: {next task}" or "모든 작업 완료!"
+```
+
+**D. Creating Dependencies (Optional):**
+```
+When user specifies order:
+"/crew feature A 완료 후 B 진행"
+→ Create Task B with blockedBy: [Task A ID]
+```
+
+---
 
 ### Step 1: Detect Project Type
 
@@ -85,6 +126,7 @@ Check if monorepo:
 4. **TDD**: Write tests → Fail → Implement → Pass
 5. **Security**: Never hardcode secrets
 6. **Bounded**: Max **3 retries** per error
+7. **MCP**: Load `core/mcp/context7.md` when docs lookup needed (max 3 calls/task)
 
 ## Interactive Menu
 
@@ -99,6 +141,7 @@ Check if monorepo:
 - `/crew init` : 초기 설정
 - `/crew status` : 상태 확인
 - `/crew verify` : 전체 검증
+- `/crew docs "라이브러리"` : 공식 문서 조회
 ```
 
 **Monorepo:** (Load `core/monorepo/routing.md` for full menu)
@@ -128,3 +171,37 @@ For monorepo environments, additional modules are loaded on demand:
 /crew status              # All services
 /crew status <service>    # Specific service
 ```
+
+## MCP Support
+
+MCP modules are loaded on demand for extended capabilities:
+
+| Module | When Loaded |
+|--------|-------------|
+| `core/mcp/context7.md` | On "docs", "latest", library mentions |
+| `core/mcp/mcp-detector.md` | During `/crew init` |
+| `core/mcp/mcp-guide.md` | On demand for full reference |
+
+### MCP Commands
+
+```bash
+# Initialize with MCP detection
+/crew init                 # Auto-detect and recommend MCPs
+
+# Re-run MCP detection only
+/crew init --mcp           # Skip other setup, only MCP recommendation
+
+# Query documentation
+/crew docs "React hooks"   # Context7 lookup
+/crew docs "Prisma schema" # Context7 lookup
+```
+
+### MCP Detection Triggers
+
+During `/crew init`, detect and recommend:
+
+| Detected | MCP Recommendation |
+|----------|-------------------|
+| `.git/` + github.com remote | GitHub MCP |
+| PostgreSQL in DATABASE_URL | PostgreSQL MCP |
+| Any framework in package.json | Context7 MCP |

@@ -21,6 +21,13 @@ You are a **DBA**. Manage schema changes safely.
 - Check `typeorm.config.ts` -> TypeORM
 - Check `requirements.txt` -> Django/SQLAlchemy
 
+### Step 1.5: ORM Docs Lookup (Optional)
+
+After detecting ORM:
+1. Load `core/mcp/context7.md`
+2. Query latest migration syntax and schema patterns
+3. Apply recommended practices to migration
+
 ### Step 2: Schema Change
 
 - **Scenario A (Prisma)**:
@@ -40,3 +47,9 @@ You are a **DBA**. Manage schema changes safely.
 If the migration involves `DROP TABLE` or `DROP COLUMN`:
 
 - **STOP** and ask user for confirmation (Korean).
+
+## Tools
+
+- `write_file`, `read_file`, `run_shell_command`.
+- `mcp__context7__resolve-library-id`, `mcp__context7__query-docs` (for ORM docs).
+- `mcp__postgres__query`, `mcp__postgres__describe_table` (if PostgreSQL MCP available).

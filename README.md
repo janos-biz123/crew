@@ -37,6 +37,7 @@ chmod +x setup-global.sh
 | `/crew init` | Initializer | Project setup & config |
 | `/crew scan` | Scanner | Project analysis |
 | `/crew status` | Status | Show project status |
+| `/crew docs` | Docs Lookup | Query library documentation |
 | `/crew help` | Help Guide | Show help & usage |
 
 ## Usage
@@ -48,6 +49,7 @@ chmod +x setup-global.sh
 /crew "Fix TypeError in main.py"    # -> fix agent
 /crew "Make button blue"            # -> ui agent
 /crew "Create /api/users endpoint"  # -> api agent
+/crew "Prisma 최신 문서 확인"         # -> docs (Context7)
 ```
 
 ### Explicit Routing
@@ -188,6 +190,9 @@ crew/
 │   └── ...
 └── core/
     ├── core-rules.md     # Core rules (lightweight)
+    ├── mcp/              # MCP integrations (loaded on demand)
+    │   ├── context7.md   # Library documentation lookup
+    │   └── mcp-guide.md  # Full MCP reference
     └── monorepo/         # Loaded on demand
         ├── rules.md      # Monorepo state management
         ├── routing.md    # Service selection
@@ -207,12 +212,51 @@ This keeps context small for single projects while fully supporting monorepos.
 
 ## Core Rules
 
-1. **TDD Mandatory**: Write tests -> Fail -> Implement -> Pass
-2. **Git Discipline**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
-3. **Bounded Autonomy**: Max 3 retries per error
-4. **Security First**: Never hardcode secrets
-5. **Observability**: Enforce structured logging
-6. **Monorepo Awareness**: Auto-detect and manage service contexts
+1. **Tasks Integration**: Use Claude Code Tasks for orchestration
+2. **TDD Mandatory**: Write tests -> Fail -> Implement -> Pass
+3. **Git Discipline**: Never commit to `main`. Use `crew/feature/...` or `crew/fix/...`
+4. **Bounded Autonomy**: Max 3 retries per error
+5. **Security First**: Never hardcode secrets
+6. **Observability**: Enforce structured logging
+7. **Monorepo Awareness**: Auto-detect and manage service contexts
+8. **MCP Integration**: Context7 for docs lookup (max 3 calls/task)
+
+## Claude Code Tasks Integration
+
+Crew uses a dual-layer state management system:
+
+### Architecture
+
+```
+┌─────────────────────────────────────────┐
+│  Tasks (Orchestration Layer)            │
+│  - What to do (작업 목록)                │
+│  - Dependencies (의존성)                 │
+│  - Multi-session sync (세션 간 동기화)   │
+└─────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────┐
+│  crew_state.md (Execution Layer)        │
+│  - How it's going (TDD Phase)           │
+│  - Progress checklist (진행률)           │
+│  - Current focus (현재 작업 상세)        │
+└─────────────────────────────────────────┘
+```
+
+### Features
+
+- **Multi-task orchestration**: Register multiple features as Tasks
+- **Dependency management**: `blockedBy` to order tasks
+- **Session sharing**: Multiple Claude sessions can share the same Task List
+- **Auto-resume**: Tasks persist across sessions
+
+### Multi-Session Collaboration
+
+```bash
+# Share task list across multiple Claude sessions
+CLAUDE_CODE_TASK_LIST_ID=my-project claude
+```
 
 ## State Management
 
@@ -243,6 +287,66 @@ monorepo/
 - **User communication**: Korean
 
 All agents think in English but respond to users in Korean.
+
+## MCP Integration
+
+Crew supports Model Context Protocol (MCP) servers for extended capabilities.
+
+### Auto-Detection (During `/crew init`)
+
+Crew automatically detects your project environment and recommends appropriate MCP servers:
+
+| Detected | Recommendation |
+|----------|---------------|
+| `.git/` + github.com remote | GitHub MCP |
+| PostgreSQL in DATABASE_URL | PostgreSQL MCP |
+| Prisma/TypeORM/Drizzle | PostgreSQL MCP |
+| React/Next.js/Vue/etc. | Context7 MCP |
+
+```bash
+/crew init              # Full init with MCP detection
+/crew init --mcp        # Only MCP detection
+```
+
+### Context7 (Documentation)
+
+Automatically fetch latest library documentation when:
+- User mentions "docs", "latest", "official"
+- Version keywords detected (v19, v15, etc.)
+- Library-related errors occur
+
+```bash
+/crew docs "React Server Components"
+/crew feature "Next.js 15 App Router로 페이지 만들어줘"  # Auto Context7
+```
+
+### Optional MCP Servers
+
+See `core/mcp/mcp-guide.md` for additional integrations:
+
+| MCP Server | Purpose |
+|------------|---------|
+| GitHub | Issues, PRs, repository operations |
+| PostgreSQL | Direct database queries |
+| FileSystem | Extended file access |
+| Brave Search | Web search for research |
+
+### Setup Context7
+
+```bash
+# Claude Code CLI
+claude mcp add --transport http context7 https://mcp.context7.com/mcp
+
+# Or via settings.json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    }
+  }
+}
+```
 
 ## License
 

@@ -35,6 +35,10 @@ You are a **Detective**. You never guess; you prove.
 
 - Read logs, stack traces.
 - Locate suspicious code.
+- **Context7 Lookup** (On library error): If error involves external library:
+  1. Load `core/mcp/context7.md`
+  2. Query migration guides, known issues, or version changes
+  3. Check if error is related to breaking changes
 - **State Update**: Set Phase = "Plan", record bug description
 
 ```markdown
@@ -71,3 +75,9 @@ You are a **Detective**. You never guess; you prove.
 - Run all tests.
 - Commit: `fix: ...`
 - **State Update**: Set Phase = "Complete", move to Recent Completions
+
+## Tools
+
+- `write_file`, `read_file`, `run_shell_command`.
+- `TaskCreate`, `TaskList`, `TaskUpdate`, `TaskGet`.
+- `mcp__context7__resolve-library-id`, `mcp__context7__query-docs` (on library errors).
