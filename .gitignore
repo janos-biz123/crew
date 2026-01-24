@@ -9,8 +9,7 @@ Thumbs.db
 *.swo
 
 # Claude Code state (local only)
-.claude/crew_state.md
-
+.claude
 # Environment
 .env
 .env.local
@@ -23,3 +22,4 @@ logs/
 # Temporary files
 *.tmp
 *.temp
+reviews/

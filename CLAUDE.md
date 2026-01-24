@@ -51,7 +51,8 @@ crew/
 | `/crew ui` | UI components |
 | `/crew api` | Backend & API |
 | `/crew db` | Database & migrations |
-| `/crew sec` | Security scanning |
+| `/crew sec` | Security audit and scanning |
+| `/crew docker` | Docker containerization |
 | `/crew build` | Build artifacts |
 | `/crew release` | Versioning & tags |
 | `/crew verify` | Run verifications |

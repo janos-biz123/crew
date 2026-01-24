@@ -49,6 +49,7 @@ TDD 기반의 지능형 엔지니어링 팀입니다.
 | `/crew api` | API Specialist | 백엔드 & API 개발 |
 | `/crew db` | DB Specialist | 데이터베이스 & 마이그레이션 |
 | `/crew sec` | Security Auditor | 보안 스캔 |
+| `/crew docker` | Docker Specialist | Docker 컨테이너 및 Compose 관리 |
 | `/crew build` | Builder | 빌드 아티팩트 |
 | `/crew release` | Release Manager | 버전 관리 & 태그 |
 | `/crew verify` | Verifier | 전체 검증 실행 |
@@ -69,6 +70,7 @@ TDD 기반의 지능형 엔지니어링 팀입니다.
 | API, 백엔드, 엔드포인트 | `api` |
 | DB, 스키마, 마이그레이션 | `db` |
 | 감사, 취약점 | `sec` |
+| 도커, 컨테이너, 이미지 | `docker` |
 | 빌드, 컴파일, 번들 | `build` |
 | 버전, 태그, 릴리즈 | `release` |
 | 테스트, 검증, 린트 | `verify` |

@@ -24,9 +24,12 @@ If no sub-command provided, analyze the intent:
 | API, Backend, Endpoint, Route | `api` |
 | DB, Schema, Migration, Table | `db` |
 | Audit, Scan, Vulnerability | `sec` |
-| Build, Compile, Bundle, Docker | `build` |
+| Docker, Container, Compose, Image, Containerize | `docker` |
+| Build, Compile, Bundle (Non-Docker) | `build` |
 | Version, Tag, Changelog, Release | `release` |
 | Test, Verify, Check, Lint | `verify` |
+
+**Note**: If "Build" appears with "Docker/Container/Image", route to `docker`.
 | Init, Setup, Configure | `init` |
 | Status, Progress, State | `status` |
 
@@ -42,6 +45,7 @@ If no sub-command provided, analyze the intent:
 | `api` | `agents/api_agent.md` | Backend & API |
 | `db` | `agents/db_agent.md` | Database & migrations |
 | `sec` | `agents/sec_agent.md` | Security scanning |
+| `docker` | `agents/docker_agent.md` | Docker & Containers |
 | `build` | `agents/build_agent.md` | Build artifacts |
 | `release` | `agents/release_agent.md` | Versioning & tags |
 | `verify` | `agents/verify_agent.md` | Run verifications |
